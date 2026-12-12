@@ -109,11 +109,13 @@ h3,h4{text-align:center}
 <p id="priceText" style="font-size:22px;font-weight:bold;color:green;text-align:center"></p>
 <p id="payMethods" style="text-align:center;background:#fff3cd;padding:12px;border-radius:12px"></p>
 <p>✅ امتحانات كاملة<br>✅ ملخص ليلة الامتحان<br>✅ اسئلة متوقعة<br>✅ اجابات نموذجية<br>✅ ردك انت عليه في الكومنتات<br>✅ شيت شرح واسئلة مع بعض</p>
-<input id="pName" placeholder="اسمك"><select id="pYear"></select>
-<select id="pSubject"><option>عربي</option><option>انجليزي</option><option>رياضة</option><option>علوم</option><option>دراسات</option><option>فيزياء</option><option>كيمياء</option><option>احياء</option><option>جيولوجيا</option><option>فلسفة</option><option>علم نفس</option><option>تاريخ</option><option>جغرافيا</option><option>جميع المواد</option></select>
+<input id="pName" placeholder="اسمك"><select id="pYear" onchange="updateTotal()"></select>
+<div id="subjList" style="text-align:right;background:#f8f9fa;padding:15px;border-radius:14px;margin:10px 0"></div>
+<p style="font-size:22px;font-weight:bold;color:green;text-align:center">الإجمالي: <span id="totalPrice">0</span> جنيه</p>
+<p id="offerText" style="text-align:center;color:red;font-weight:bold"></p>
 <input id="pPhone" placeholder="رقم موبايلك اللي هيجيله الكود في رسالة عادية">
 <div id="codeArea" class="hidden"><p style="text-align:center;font-weight:bold;color:green">🎉 الكود وصل!</p><div id="myCode" class="codeBox"></div><p style="text-align:center;font-size:13px;color:#666">الكود ده اتبعتلك في رسالة عادية على رقمك كمان</p><button class="btn btnGold" onclick="copyCode()">📋 انسخ الكود</button></div>
-<button class="btn btnGold" onclick="payWithFawry()">💰 ادفع <span id="btnPrice">99</span> جنيه بفوري</button>
+<button class="btn btnGold" onclick="payWithFawry()">💰 ادفع <span id="btnPrice">0</span> جنيه بفوري</button>
 <button class="btn" onclick="payVodafone()">📱 ادفع فودافون كاش 01010852209</button>
 </div><button class="btn" onclick="show('home')">رجوع</button></div>
 
@@ -145,23 +147,58 @@ let videosByYear={
 "تالتة اعدادي":[{id:"btUs-uZJ1GY",title:"النحو - شرح سهل",teacher:"👨‍🏫 مستر مصطفى سبويه - شرحه سهل"},{id:"KM2ccO_b4CE",title:"قواعد النحو - سهل",teacher:"👨‍🏫 مستر عبدالله جمعة - شرحه سهل"}]
 };
 let currentYear="",currentTrack="",myCode="";
-let prices={"عربي":99,"انجليزي":99,"رياضة":99,"فيزياء":120,"كيمياء":120,"احياء":120,"جيولوجيا":120,"فلسفة":99,"علم نفس":99,"تاريخ":99,"جغرافيا":99,"علوم":99,"دراسات":99,"جميع المواد":299};
+let prices={"عربي":99,"انجليزي":99,"رياضة":99,"فيزياء":120,"كيمياء":120,"احياء":120,"جيولوجيا":120,"فلسفة":99,"علم نفس":99,"تاريخ":99,"جغرافيا":99,"علوم":99,"دراسات":99};
 let VODAFONE="01010852209";
 function showThanks(title,text){document.getElementById('thanksTitle').textContent=title||'شكرا!';document.getElementById('thanksText').textContent=text||'شكرا ليك';document.getElementById('thanksBox').style.display='flex';setTimeout(hideThanks,3500);}
 function hideThanks(){document.getElementById('thanksBox').style.display='none';}
 function getPrice(subject){for(let k in prices){if(subject && subject.includes(k))return prices[k];}return 99;}
+function buildSubjects(preselect){
+  let box=document.getElementById('subjList'); if(!box)return;
+  box.innerHTML='<h4>اختار المواد اللي عايزها 👇</h4>';
+  Object.keys(prices).forEach(s=>{
+    let checked=(preselect && preselect.includes(s))?'checked':'';
+    box.innerHTML+=`<label style="display:block;padding:10px;background:#fff;margin:6px 0;border-radius:10px;cursor:pointer"><input type="checkbox" value="${s}" ${checked} onchange="updateTotal()"> ${s} - ${prices[s]} جنيه</label>`;
+  });
+  box.innerHTML+=`<label style="display:block;padding:12px;background:#FFD700;margin:6px 0;border-radius:10px;cursor:pointer;font-weight:bold"><input type="checkbox" id="cb_all" onchange="toggleAll()"> 📚 جميع المواد - عرض خاص</label>`;
+  updateTotal();
+}
+function toggleAll(){
+  let all=document.getElementById('cb_all').checked;
+  document.querySelectorAll('#subjList input[type=checkbox]').forEach(c=>{if(c.id!=="cb_all")c.checked=all;});
+  updateTotal();
+}
+function updateTotal(){
+  let total=0,selected=[];
+  document.querySelectorAll('#subjList input[type=checkbox]').forEach(c=>{
+    if(c.checked && c.id!=="cb_all"){total+=prices[c.value];selected.push(c.value);}
+  });
+  let year=document.getElementById('pYear')?document.getElementById('pYear').value:"";
+  if(!year)year=currentYear||"";
+  let offer=0,offerText="";
+  if(selected.length>=4){
+    if(year.includes("ابتدائي"))offer=149;
+    else if(year.includes("اعدادي"))offer=199;
+    else if(year.includes("ثانوي"))offer=299;
+    if(offer && total>offer){offerText="🎉 عرض جميع المواد! بدل "+total+" جنيه هتدفع "+offer+" بس"; total=offer;}
+  }
+  let ot=document.getElementById('offerText'); if(ot)ot.textContent=offerText;
+  let tp=document.getElementById('totalPrice'); if(tp)tp.textContent=total;
+  let bp=document.getElementById('btnPrice'); if(bp)bp.textContent=total;
+  let pt=document.getElementById('priceText'); if(pt)pt.textContent=selected.length?("اخترت: "+selected.join(" + ")+" - الإجمالي "+total+" جنيه 🔥"):"اختار مادة على الأقل";
+  window.currentPrice=total;
+  window.currentSubject=selected.join(" + ")||"عربي";
+}
 function goPremium(subject){
-  let clean="عربي";
-  for(let k in prices){if(subject && subject.includes(k)){clean=k;break;}}
-  let price=prices[clean]||99;
-  window.currentPrice=price; window.currentSubject=clean;
-  let sel=document.getElementById('pSubject'); if(sel) sel.value=clean;
-  document.getElementById('priceText').textContent="سعر "+clean+" بريميوم: "+price+" جنيه بس 🔥";
-  document.getElementById('btnPrice').textContent=price;
+  let clean="عربي"; let preselect="";
+  if(subject && subject.includes("جميع المواد")){preselect="all";}
+  else{for(let k in prices){if(subject && subject.includes(k)){clean=k;preselect=k;break;}}}
+  window.currentSubject=clean;
   document.getElementById('payMethods').innerHTML="📱 فودافون كاش: <b>"+VODAFONE+"</b><br>او ادفع فوري تحت 👇<br>بعد ما تحول ابعت صورة التحويل";
   show('premiumPage');
+  buildSubjects(preselect==="all"?Object.keys(prices).join(" "):preselect);
+  if(preselect==="all"){let c=document.getElementById('cb_all'); if(c){c.checked=true; toggleAll();}}
 }
-function payVodafone(){let price=window.currentPrice||99;navigator.clipboard.writeText(VODAFONE);alert("انسخنا الرقم: "+VODAFONE+"\nحول "+price+" جنيه وبعدين ابعت صورة التحويل");}
+function payVodafone(){let price=window.currentPrice||99;if(!price){alert('اختار مادة الاول');return;}navigator.clipboard.writeText(VODAFONE);alert("انسخنا الرقم: "+VODAFONE+"\nحول "+price+" جنيه وبعدين ابعت صورة التحويل");}
 function getVideos(year,subject,track){
 let isSec=(year=="اولى ثانوي"||year=="تانية ثانوي"||year=="تالتة ثانوي");
 let isPrep=(year=="اولى اعدادي"||year=="تانية اعدادي"||year=="تالتة اعدادي");
@@ -287,11 +324,13 @@ makeStars('homeStars','homeRateMsg');
 makeStars('stars','rateMsg');
 loadRating();
 loadComments('home','movingComments');
+buildSubjects("");
 };
 async function payWithFawry(){
-let name=document.getElementById('pName').value||'طالب';let phone=document.getElementById('pPhone').value.trim();let year=document.getElementById('pYear').value;let subject=document.getElementById('pSubject').value;
+let name=document.getElementById('pName').value||'طالب';let phone=document.getElementById('pPhone').value.trim();let year=document.getElementById('pYear').value;let subject=window.currentSubject||"عربي";
 if(!phone){alert('اكتب رقم موبايلك الاول اللي هيجيله الكود');return;}
-let price=window.currentPrice||prices[subject]||99;
+let price=window.currentPrice||99;
+if(!price){alert('اختار مادة الاول');return;}
 try{let r=await fetch('/api/fawry/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,year,subject,price})});let data=await r.json();if(data.payUrl)window.location.href=data.payUrl;else alert('لسه السيرفر مش شغال');}catch(e){alert('لسه السيرفر مش شغال، شغل السيرفر بتاع فوري الاول');}
 }
 function copyCode(){if(!myCode)myCode=localStorage.getItem('zakerCode')||'';navigator.clipboard.writeText(myCode).then(()=>alert('اتنسخ الكود: '+myCode));}

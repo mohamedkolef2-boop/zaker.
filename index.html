@@ -56,7 +56,7 @@ h3,h4{text-align:center}
 
 <div id="home">
 <img class="heroImg" src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1000">
-<div class="premium" onclick="show('premiumPage')">👑 بريميوم ذاكر الذهبي<br><small>امتحانات + ملخصات + اسئلة متوقعة - الدفع بفوري</small></div>
+<div class="premium" onclick="goPremium('جميع المواد')">👑 بريميوم ذاكر الذهبي<br><small>امتحانات + ملخصات + اسئلة متوقعة - الدفع بفوري او فودافون كاش</small></div>
 <div class="stage">
 <div onclick="goStage('ابتدائي')">🎒<br><b>ابتدائي</b><br><small>اولى لساتة</small></div>
 <div onclick="goStage('اعدادي')">📚<br><b>اعدادي</b><br><small>اولى لتالتة</small></div>
@@ -98,20 +98,22 @@ h3,h4{text-align:center}
 <div id="lessonPage" class="hidden">
 <div class="box"><h3 id="lessonName"></h3><div id="teacherName" class="teacher"></div><h4>📖 الشرح</h4><p id="expText"></p></div>
 <div class="box"><h4>🎥 فيديو شرح - مدرس سهل وبيفهم اي حد</h4><iframe id="videoFrame" allowfullscreen></iframe><p id="videoTitle" style="text-align:center;font-weight:bold"></p></div>
-<div class="box"><h4>❓ الاسئلة</h4><p>1) سؤال 1 هنا<br>2) سؤال 2 هنا<br>3) سؤال 3 هنا</p><button class="btn" onclick="checkCode()">📄 شيت الشرح والاسئلة - بريميوم</button></div>
+<div class="box"><h4>❓ الاسئلة</h4><p>1) سؤال 1 هنا<br>2) سؤال 2 هنا<br>3) سؤال 3 هنا</p><button class="btn" onclick="goPremium(document.getElementById('subjectTitle').textContent)">📄 شيت الشرح والاسئلة - بريميوم</button></div>
 <div class="box"><h4>⭐ قيّم الدرس ده</h4><button class="btn" onclick="document.getElementById('stars').style.display='block'">⭐ قيّم الدرس</button><div id="stars" style="text-align:center;display:none"></div><p id="rateMsg" style="text-align:center"></p><p style="text-align:center;color:#888;font-size:13px" id="lessonAvg">لسه مفيش تقييم للدرس ده</p></div>
 <div class="box"><h4>💬 كومنتات الدرس ده</h4><div id="comments"><p style="text-align:center;color:#888">لسه مفيش كومنتات، اكتب انت اول كومنت 👇</p></div><input id="cName" placeholder="اسمك"><textarea id="cText" placeholder="اكتب كومنتك هنا..."></textarea><button class="btn" onclick="addComment()">انشر الكومنت 💬</button></div>
 <button class="btn" onclick="show('lessons')">رجوع للدروس</button></div>
 
 <div id="premiumPage" class="hidden"><div class="box">
 <h3>👑 بريميوم ذاكر الذهبي فيه 6 حاجات</h3>
+<p id="priceText" style="font-size:22px;font-weight:bold;color:green;text-align:center"></p>
+<p id="payMethods" style="text-align:center;background:#fff3cd;padding:12px;border-radius:12px"></p>
 <p>✅ امتحانات كاملة<br>✅ ملخص ليلة الامتحان<br>✅ اسئلة متوقعة<br>✅ اجابات نموذجية<br>✅ ردك انت عليه في الكومنتات<br>✅ شيت شرح واسئلة مع بعض</p>
-<p><b>الدفع:</b> بفوري - آمن 100%<br>اول ما تدفع هيجيلك رسالة عادية فيها: <b>الكود وصل</b></p>
 <input id="pName" placeholder="اسمك"><select id="pYear"></select>
 <select id="pSubject"><option>عربي</option><option>انجليزي</option><option>رياضة</option><option>علوم</option><option>دراسات</option><option>فيزياء</option><option>كيمياء</option><option>احياء</option><option>جيولوجيا</option><option>فلسفة</option><option>علم نفس</option><option>تاريخ</option><option>جغرافيا</option><option>جميع المواد</option></select>
 <input id="pPhone" placeholder="رقم موبايلك اللي هيجيله الكود في رسالة عادية">
 <div id="codeArea" class="hidden"><p style="text-align:center;font-weight:bold;color:green">🎉 الكود وصل!</p><div id="myCode" class="codeBox"></div><p style="text-align:center;font-size:13px;color:#666">الكود ده اتبعتلك في رسالة عادية على رقمك كمان</p><button class="btn btnGold" onclick="copyCode()">📋 انسخ الكود</button></div>
-<button class="btn btnGold" onclick="payWithFawry()">💰 ادفع بفوري - هتاخد الكود في رسالة عادية</button>
+<button class="btn btnGold" onclick="payWithFawry()">💰 ادفع <span id="btnPrice">99</span> جنيه بفوري</button>
+<button class="btn" onclick="payVodafone()">📱 ادفع فودافون كاش</button>
 </div><button class="btn" onclick="show('home')">رجوع</button></div>
 
 <script>
@@ -142,10 +144,24 @@ let videosByYear={
 "تالتة اعدادي":[{id:"btUs-uZJ1GY",title:"النحو - شرح سهل",teacher:"👨‍🏫 مستر مصطفى سبويه - شرحه سهل"},{id:"KM2ccO_b4CE",title:"قواعد النحو - سهل",teacher:"👨‍🏫 مستر عبدالله جمعة - شرحه سهل"}]
 };
 let currentYear="",currentTrack="",myCode="";
+let prices={"عربي":99,"انجليزي":99,"رياضة":99,"فيزياء":120,"كيمياء":120,"احياء":120,"جيولوجيا":120,"فلسفة":99,"علم نفس":99,"تاريخ":99,"جغرافيا":99,"علوم":99,"دراسات":99,"جميع المواد":299};
+let VODAFONE="01001234567";
 
 function showThanks(title,text){document.getElementById('thanksTitle').textContent=title||'شكرا!';document.getElementById('thanksText').textContent=text||'شكرا ليك';document.getElementById('thanksBox').style.display='flex';setTimeout(hideThanks,3500);}
 function hideThanks(){document.getElementById('thanksBox').style.display='none';}
-
+function getPrice(subject){for(let k in prices){if(subject && subject.includes(k))return prices[k];}return 99;}
+function goPremium(subject){
+  let clean="عربي";
+  for(let k in prices){if(subject && subject.includes(k)){clean=k;break;}}
+  let price=prices[clean]||99;
+  window.currentPrice=price; window.currentSubject=clean;
+  let sel=document.getElementById('pSubject'); if(sel) sel.value=clean;
+  document.getElementById('priceText').textContent="سعر "+clean+" بريميوم: "+price+" جنيه بس 🔥";
+  document.getElementById('btnPrice').textContent=price;
+  document.getElementById('payMethods').innerHTML="📱 فودافون كاش: <b>"+VODAFONE+"</b><br>او ادفع فوري تحت 👇<br>بعد ما تحول ابعت صورة التحويل";
+  show('premiumPage');
+}
+function payVodafone(){let price=window.currentPrice||99;navigator.clipboard.writeText(VODAFONE);alert("انسخنا الرقم: "+VODAFONE+"\nحول "+price+" جنيه وبعدين ابعت صورة التحويل");}
 function getVideos(year,subject,track){
 let isSec=(year=="اولى ثانوي"||year=="تانية ثانوي"||year=="تالتة ثانوي");
 let isPrep=(year=="اولى اعدادي"||year=="تانية اعدادي"||year=="تالتة اعدادي");
@@ -279,7 +295,8 @@ loadComments('home','movingComments');
 async function payWithFawry(){
 let name=document.getElementById('pName').value||'طالب';let phone=document.getElementById('pPhone').value.trim();let year=document.getElementById('pYear').value;let subject=document.getElementById('pSubject').value;
 if(!phone){alert('اكتب رقم موبايلك الاول اللي هيجيله الكود');return;}
-try{let r=await fetch('/api/fawry/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,year,subject})});let data=await r.json();if(data.payUrl)window.location.href=data.payUrl;else alert('لسه السيرفر مش شغال');}catch(e){alert('لسه السيرفر مش شغال، شغل السيرفر بتاع فوري الاول');}
+let price=window.currentPrice||prices[subject]||99;
+try{let r=await fetch('/api/fawry/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,year,subject,price})});let data=await r.json();if(data.payUrl)window.location.href=data.payUrl;else alert('لسه السيرفر مش شغال');}catch(e){alert('لسه السيرفر مش شغال، شغل السيرفر بتاع فوري الاول');}
 }
 function copyCode(){if(!myCode)myCode=localStorage.getItem('zakerCode')||'';navigator.clipboard.writeText(myCode).then(()=>alert('اتنسخ الكود: '+myCode));}
 async function checkCode(){let entered=prompt('اكتب كود البريميوم اللي جالك في الرسالة العادية:');if(!entered)return;try{let r=await fetch('/api/verify-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:entered})});let d=await r.json();if(d.ok)alert('✅ الكود صح! الشيت هيفتحلك دلوقتي');else alert('❌ الكود غلط او خلص');}catch(e){alert('❌ الكود غلط، اتأكد منه تاني');}}

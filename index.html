@@ -114,7 +114,7 @@ h3,h4{text-align:center}
 <input id="pPhone" placeholder="رقم موبايلك اللي هيجيله الكود في رسالة عادية">
 <div id="codeArea" class="hidden"><p style="text-align:center;font-weight:bold;color:green">🎉 الكود وصل!</p><div id="myCode" class="codeBox"></div><p style="text-align:center;font-size:13px;color:#666">الكود ده اتبعتلك في رسالة عادية على رقمك كمان</p><button class="btn btnGold" onclick="copyCode()">📋 انسخ الكود</button></div>
 <button class="btn btnGold" onclick="payWithFawry()">💰 ادفع <span id="btnPrice">99</span> جنيه بفوري</button>
-<button class="btn" onclick="payVodafone()">📱 ادفع فودافون كاش</button>
+<button class="btn" onclick="payVodafone()">📱 ادفع فودافون كاش 01010852209</button>
 </div><button class="btn" onclick="show('home')">رجوع</button></div>
 
 <script>
@@ -146,7 +146,7 @@ let videosByYear={
 };
 let currentYear="",currentTrack="",myCode="";
 let prices={"عربي":99,"انجليزي":99,"رياضة":99,"فيزياء":120,"كيمياء":120,"احياء":120,"جيولوجيا":120,"فلسفة":99,"علم نفس":99,"تاريخ":99,"جغرافيا":99,"علوم":99,"دراسات":99,"جميع المواد":299};
-let VODAFONE="01001234567";
+let VODAFONE="01010852209";
 function showThanks(title,text){document.getElementById('thanksTitle').textContent=title||'شكرا!';document.getElementById('thanksText').textContent=text||'شكرا ليك';document.getElementById('thanksBox').style.display='flex';setTimeout(hideThanks,3500);}
 function hideThanks(){document.getElementById('thanksBox').style.display='none';}
 function getPrice(subject){for(let k in prices){if(subject && subject.includes(k))return prices[k];}return 99;}
